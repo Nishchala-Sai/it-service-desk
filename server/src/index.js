@@ -1,5 +1,8 @@
 import express from "express";
+import mongoose from "mongoose";
 import ticketRoutes from "./routes/tickets.js";
+import dns from "node:dns";
+import "dotenv/config";
 
 const app = express();
 app.use((req, res, next) => {
@@ -8,7 +11,7 @@ app.use((req, res, next) => {
 });
 app.use(express.json());
 app.use("/api/tickets", ticketRoutes);
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 app.get("/api/health", (req, res) => {
     res.json({status: "ok", time: new Date().toISOString()});
@@ -23,7 +26,18 @@ app.use((err,req,res,next)=>{
     console.error(err);
     res.status(500).json({error: "Something went wrong"});
 });
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
+async function start() {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log("Connected to MongoDB");
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
+  } catch (err) {
+    console.error("Could not connect to MongoDB:", err.message);
+    process.exit(1);
+  }
+}
 
-app.listen(PORT, () => {
-    console.log("Server is running on http://localhost:" + PORT);
-});
+start();
