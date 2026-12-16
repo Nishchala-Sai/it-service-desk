@@ -22,9 +22,12 @@ app.get("/api/crash",()=>{
 app.use((req,res)=>{
     res.status(404).json({error: `Route ${req.method} ${req.url} not found`});
 });
-app.use((err,req,res,next)=>{
-    console.error(err);
-    res.status(500).json({error: "Something went wrong"});
+app.use((err, req, res, next) => {
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ error: "Invalid JSON in request body" });
+  }
+  console.error(err);
+  res.status(500).json({ error: "Something went wrong" });
 });
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 async function start() {
