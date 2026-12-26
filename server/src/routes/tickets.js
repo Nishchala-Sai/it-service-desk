@@ -24,7 +24,7 @@ router.get("/:id", validateId, async (req, res) => {
 });
 
 router.post("/", async (req, res) => {
-  const { title, description, priority } = req.body;
+  const { title, description, priority } = req.body?? {};
   
     const ticket = await Ticket.create({ title, description, priority });
     res.status(201).json(ticket);
@@ -37,10 +37,11 @@ router.patch("/:id", validateId,async (req, res) => {
   
 
   const allowedFields = ["title", "description", "category", "priority", "status"];
+  const body= req.body?? {};
   const updates = {};
   for (const field of allowedFields) {
-    if (req.body[field] !== undefined) {
-      updates[field] = req.body[field];
+    if (body[field] !== undefined) {
+      updates[field] = body[field];
     }
   }
 
