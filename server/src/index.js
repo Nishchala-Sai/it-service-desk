@@ -1,8 +1,8 @@
+import "dotenv/config";
 import express from "express";
 import mongoose from "mongoose";
 import ticketRoutes from "./routes/tickets.js";
 import dns from "node:dns";
-import "dotenv/config";
 
 const app = express();
 app.use((req, res, next) => {
@@ -16,15 +16,16 @@ const PORT = process.env.PORT || 5000;
 app.get("/api/health", (req, res) => {
     res.json({status: "ok", time: new Date().toISOString()});
 });
-app.get("/api/crash",()=>{
-    throw new Error("Test crash");
-});
+
 app.use((req,res)=>{
     res.status(404).json({error: `Route ${req.method} ${req.url} not found`});
 });
 app.use((err, req, res, next) => {
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({ error: "Invalid JSON in request body" });
+  }
+    if (err.name === "ValidationError") {
+    return res.status(400).json({ error: err.message });
   }
   console.error(err);
   res.status(500).json({ error: "Something went wrong" });
